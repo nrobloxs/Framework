@@ -1,9 +1,7 @@
 --!strict
 local RunService = game:GetService("RunService")
 
-local ActionRecord = {
-	Actions = {} :: { string },
-}
+local ActionRecord = {}
 
 local function assertServer(method: string)
 	assert(RunService:IsServer(), `ActionRecord.{method} can only be called from the server`)
@@ -13,37 +11,46 @@ local function assertName(name: any)
 	assert(typeof(name) == "string", `ActionRecord: expected string name, got {typeof(name)}`)
 end
 
+function ActionRecord.Init(self: ActionRecord)
+	assertServer("Init")
+	self.Actions = {}
+end
+
 -- Server only.
-function ActionRecord.Add(name: string): boolean
+function ActionRecord.Add(self: ActionRecord, name: string): boolean
 	assertServer("Add")
 	assertName(name)
-	if table.find(ActionRecord.Actions, name) then
+	if table.find(self.Actions, name) then
 		warn(`action: {name} is already registered`)
 		return false
 	end
-	table.insert(ActionRecord.Actions, name)
+	table.insert(self.Actions, name)
 	return true
 end
 
 -- Server only.
-function ActionRecord.Remove(name: string): boolean
+function ActionRecord.Remove(self: ActionRecord, name: string): boolean
 	assertServer("Remove")
 	assertName(name)
-	local index = table.find(ActionRecord.Actions, name)
+	local index = table.find(self.Actions, name)
 	if not index then
 		warn(`action: {name} is NOT registered`)
 		return false
 	end
-	table.remove(ActionRecord.Actions, index)
+	table.remove(self.Actions, index)
 	return true
 end
 
 -- Server and client.
-function ActionRecord.Get(name: string): string?
+function ActionRecord.Get(self: ActionRecord, name: string): string?
 	assertServer("Get")
 	assertName(name)
-	local index = table.find(ActionRecord.Actions, name)
-	return if index then ActionRecord.Actions[index] else nil
+	local index = table.find(self.Actions, name)
+	return if index then self.Actions[index] else nil
 end
+
+type ActionRecord = typeof(ActionRecord) & {
+	Actions: { string? },
+}
 
 return ActionRecord
