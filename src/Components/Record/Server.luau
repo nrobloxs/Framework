@@ -40,6 +40,7 @@ end
 
 -- Server and client.
 function ActionRecord.Get(name: string): string?
+	assertServer("Get")
 	assertName(name)
 	local index = table.find(ActionRecord.Actions, name)
 	return if index then ActionRecord.Actions[index] else nil
