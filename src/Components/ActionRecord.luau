@@ -11,9 +11,9 @@ local function assertName(name: any)
 	assert(typeof(name) == "string", `ActionRecord: expected string name, got {typeof(name)}`)
 end
 
-function ActionRecord.Init(self: ActionRecord)
+function ActionRecord.Init(self: ActionRecord, action_record: { string? }?)
 	assertServer("Init")
-	self.Actions = {}
+	self.Actions = table.clone(action_record) or {}
 end
 
 -- Server only.
